@@ -1,30 +1,70 @@
 # ------ imports ---------------------------------------------------
+
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin
 from whoosh import index
+import os, os.path
 from whoosh.index import create_in
 from whoosh.fields import *
 from whoosh.qparser import QueryParser
-import os
 
 # ------ variables -------------------------------------------------
-in_word = "affen und ufos"
+
+in_word = "web"
 search_words = []
 search_words_clean = []
-special_chars = '\.,-"\'!?'
+special_chars = '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~„“”‚‘’–—…«»'
 lists = []
 wordsandlists = []
+visited = set()
+
+# ------ functions -------------------------------------------------
+
+# search function
+def search (words):
+    if not words:
+        return []
+
+    search_string = " ".join(words)
+
+    with ix.searcher() as searcher:
+    #  for clean in search_words_clean:
+
+        # find entries with the input words and save them into an array
+        query = QueryParser("content", ix.schema).parse(search_string)
+        results = searcher.search(query)
+        return[r["url"] for r in results]
+    
+
+# ------ index implementation --------------------------------------
+
+schema = Schema(url=ID(stored=True), title=TEXT(stored=True), content=TEXT)
+
+# if no indexdir file: make one
+if not os.path.exists("indexdir"):
+    os.mkdir("indexdir")
+
+# Create an index in the directory indexdr (the directory must already exist!)
+ix = create_in("indexdir", schema)
+writer = ix.writer()
 
 # ------ crawler skeleton ------------------------------------------
 
 # where to start crawling
-root = "https://info.cern.ch/hypertext/WWW/"
+root = "https://info.cern.ch/hypertext/WWW"
+start_url = "http://info.cern.ch/hypertext/WWW/TheProject.html"
 
-agenda = [root] # what to crawl next
+# what to crawl next:
+agenda = [start_url]
+
+# agenda = [root] # what to crawl next
 
 while agenda:
     url = agenda.pop()
+    if url in visited:
+        continue
+    visited.add(url)
 
     # Get the page
     r = requests.get(
@@ -38,51 +78,44 @@ while agenda:
     if r.status_code != 200:
         continue
 
+    # only read html pages 
+    if "text/html" not in r.headers.get("Content-Type", ""):
+        continue
+
     # Parse the page and find all links
     soup = BeautifulSoup(r.content, "html.parser")
     for link in soup.select("a[href]"):
-
-        # Get the absolute URL of the link, and remove any fragment (the part after #)
+        # Get the absolute URL of the link, and remove any fragment
         target, _ = urldefrag(urljoin(r.url, link["href"]))
-        if (target == root or target.startswith(root + "/")):
-            print("Found ", target)
+        if (target == root or target.startswith(root + "/")) and target not in visited:
+            print("Found ", target) # !! delete after testing !!
+            agenda.append(target)
 
-# ------ index --------------------------------------------------
+    # writer add document (create new file for exactly one crawled web page)
+    # variable for writer 
+    p_url = r.url
+    p_title = soup.title.string if (soup.title and soup.title.string) else ""
+    p_text = soup.get_text()
 
-schema = Schema(url=ID(stored=True), title=TEXT(stored=True), content=TEXT)
+    # add
+    writer.add_document(url=p_url, title=p_title, content=p_text)
 
-# create Index-Ordner, if not existed
-if not os.path.exists("indexdir"):
-    os.mkdir("indexdir")
+# writer commit (add document to indexdir)
+writer.commit()
 
-# Create an index in the directory indexdr (the directory must already exist!)
-ix = create_in("indexdir", schema)
-writer = ix.writer()
+# ------ searching  ------------------------------------------------
 
-# word input & processing
+# word input & cleaning
 search_words = in_word.split()
 for word in search_words:
-    search_words_clean.append(word.strip(special_chars))
-    
-with ix.searcher() as searcher:
-    for clean in search_words_clean:
-        # find entries with the input words 
-        query = QueryParser("content", ix.schema).parse(clean)
-        results = searcher.search(query)
-
-        # if there is no website
-        if len(results) == 0:
-            print("Keine Ergebnisse gefunden.")
-
-        # Empty lists
-        lists.clear()
-
-        # print all results
-        for r in results:
-            lists.append(r)
-
-        wordsandlists.append(clean[lists])
+    zwischen = word.strip(special_chars)
+    if zwischen != "":
+        search_words_clean.append(zwischen)
 
 
+# processing & output
+matches = search(search_words_clean)
 
-
+for m in matches:
+    # print("Fertig gecrawlt. Besuchte Seiten:", len(visited), "| Treffer:", matches) # TEST !!
+    print (m)

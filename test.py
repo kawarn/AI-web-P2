@@ -1,5 +1,5 @@
 # ------ Variablen -------------------------------------------------
-in_word = "affen,, und\ ufos..."
+in_word = "affen,, und ufos..."
 search_words = []
 search_words_clean = []
 spezial_chars = '\.,-"\'!?'
