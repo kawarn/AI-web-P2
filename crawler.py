@@ -8,7 +8,7 @@ import os, os.path
 from whoosh.index import create_in
 from whoosh.fields import *
 from whoosh.qparser import QueryParser
-from flask import Flask, request, render_template
+# from flask import Flask, request, render_template
 
 # ------ variables -------------------------------------------------
 
@@ -121,21 +121,21 @@ for m in matches:
     # print("Fertig gecrawlt. Besuchte Seiten:", len(visited), "| Treffer:", matches) # TEST !!
     print (m)
 
-# ------ flask app -------------------------------------------------
+# # ------ flask app -------------------------------------------------
 
-# create a Flask app
-app = Flask(__name__)
+# # create a Flask app
+# app = Flask(__name__)
 
-# define the routes for the app
-@app.route("/")
-def index():
-    return render_template("start.html")
+# # define the routes for the app
+# @app.route("/")
+# def index():
+#     return render_template("start.html")
 
-# defines the route for the search page
-@app.route("/search")
-def r_search():
-    query = request.args.get("q")
-    if not query:
-        return render_template("results.html", results=[])
-    matches = search(query.split())
-    return render_template("results.html", results=matches)
+# # defines the route for the search page
+# @app.route("/search")
+# def r_search():
+#     query = request.args.get("q")
+#     if not query:
+#         return render_template("results.html", results=[])
+#     matches = search(query.split())
+#     return render_template("results.html", results=matches)
