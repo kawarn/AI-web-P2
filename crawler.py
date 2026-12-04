@@ -1,4 +1,5 @@
 # ------ imports ---------------------------------------------------
+
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin
@@ -9,10 +10,6 @@ from whoosh.fields import *
 
 # ------ variables -------------------------------------------------
 
-# in_word = "web"
-# search_words = []
-# search_words_clean = []
-# special_chars = '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~„“”‚‘’–—…«»'
 lists = []
 wordsandlists = []
 visited = set()
@@ -38,8 +35,6 @@ start_url = "http://info.cern.ch/hypertext/WWW/TheProject.html"
 
 # what to crawl next:
 agenda = [start_url]
-
-# agenda = [root] # what to crawl next
 
 while agenda:
     url = agenda.pop()
