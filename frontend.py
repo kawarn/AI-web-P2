@@ -1,11 +1,10 @@
-# from whoosh.fields import *
 from whoosh import index
 from whoosh.qparser import QueryParser
 
 from flask import Flask, request, render_template
-# import crawler
 
-# ----- variables -------------------------------------------------
+# ----- variables --------------------------------------------------
+
 in_word = "web"
 search_words = []
 search_words_clean = []
