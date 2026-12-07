@@ -5,7 +5,6 @@ from flask import Flask, request, render_template
 
 # ----- variables --------------------------------------------------
 
-in_word = "web"
 search_words = []
 search_words_clean = []
 special_chars = '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~„“”‚‘’–—…«»'
@@ -28,23 +27,6 @@ def search (words):
         results = searcher.search(query)
         return[r["url"] for r in results]
 
-# ------ searching  ------------------------------------------------
-
-# word input & cleaning
-search_words = in_word.split()
-for word in search_words:
-    zwischen = word.strip(special_chars)
-    if zwischen != "":
-        search_words_clean.append(zwischen)
-
-
-# processing & output
-matches = search(search_words_clean)
-
-for m in matches:
-    # print("Fertig gecrawlt. Besuchte Seiten:", len(visited), "| Treffer:", matches) # TEST !!
-    print (m)
-
 # ------ flask app -------------------------------------------------
 
 # create a Flask app
@@ -58,8 +40,46 @@ def index():
 # defines the route for the search page
 @app.route("/search")
 def r_search():
-    query = request.args.get("q")
-    if not query:
-        return render_template("results.html", results=[])
-    matches = search(query.split())
+
+    # Input aus HTML auslesen
+    query = request.args.get("q", "")
+
+    # Input aufteilen
+    search_words = query.split()
+
+    for word in search_words:
+        zwischen = word.strip(special_chars)
+        if zwischen != "":
+            search_words_clean.append(zwischen)
+
+    # Suche ausführen
+    matches = search(search_words_clean)
+
     return render_template("results.html", results=matches)
+
+if __name__ == "__main__":
+    app.run(debug=True)
+
+# # ------ searching  ------------------------------------------------
+
+# # word input & cleaning
+# in_word = request.args.get("q")
+# search_words = in_word.split()
+# for word in search_words:
+#     zwischen = word.strip(special_chars)
+#     if zwischen != "":
+#         search_words_clean.append(zwischen)
+
+
+# # processing & output
+# matches = search(search_words_clean)
+
+# if matches != []:
+#     print("Found", len(matches), "matches for:", search_words_clean)
+#     for m in matches:
+#         # print("Fertig gecrawlt. Besuchte Seiten:", len(visited), "| Treffer:", matches) # TEST !!
+#         print (m)
+# else:
+#     print("No matches found for:", search_words_clean)
+    
+
