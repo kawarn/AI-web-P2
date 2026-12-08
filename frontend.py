@@ -18,7 +18,8 @@ def search (words):
 
     search_string = " ".join(words)
 
-    with ix.searcher() as searcher:
+    with ix.searcher() as searcher:#
+        print("Number of indexed pages:", searcher.doc_count())
     #  for clean in search_words_clean:
 
         # find entries with the input words and save them into an array

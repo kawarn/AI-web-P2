@@ -76,7 +76,7 @@ while agenda:
     # variable for writer 
     p_url = r.url
     p_title = soup.title.string if (soup.title and soup.title.string) else ""
-    p_text = soup.get_text()
+    p_text = soup.get_text().lower()  # convert to lower case for better search results
 
     # add
     writer.add_document(url=p_url, title=p_title, content=p_text)
