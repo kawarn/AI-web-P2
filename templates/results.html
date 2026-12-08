@@ -5,10 +5,16 @@
     </head>
     <body>
         <h1>Search Results</h1>
+        {% if results %}
+            <p>Found {{ results|length }} matches:</p>
+        {% else %}
+            <p>No matches found.</p>
+        {% endif %}
         <ul>
             {% for result in results %}
-            <li>{{ result }}</li>
+            <li><a href="{{ result }}">{{ result }}</a></li>
             {% endfor %}
         </ul>
+        <a href="/">Back to search</a>
     </body>
 </html>

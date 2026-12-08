@@ -30,7 +30,7 @@ writer = ix.writer()
 # ------ crawler skeleton ------------------------------------------
 
 # where to start crawling
-root = "https://info.cern.ch/hypertext/WWW"
+root = "http://info.cern.ch/hypertext/WWW"
 start_url = "http://info.cern.ch/hypertext/WWW/TheProject.html"
 
 # what to crawl next:
@@ -43,14 +43,19 @@ while agenda:
     visited.add(url)
 
     # Get the page
-    r = requests.get(
+    try:
+        r = requests.get(
         url,
         headers={"User-Agent": "AIWebPageCheck/1.0"},
         timeout=15,
     )
+    except requests.RequestException as e:
+        print("Could not access:", url)
+        print("Error:", e)
+        continue
 
     # Check the status code and skip if not 200 OK
-    print("Get", r.status_code, r.url)
+    # print("Get", r.status_code, r.url)
     if r.status_code != 200:
         continue
 
@@ -64,7 +69,7 @@ while agenda:
         # Get the absolute URL of the link, and remove any fragment
         target, _ = urldefrag(urljoin(r.url, link["href"]))
         if (target == root or target.startswith(root + "/")) and target not in visited:
-            print("Found ", target) # !! delete after testing !!
+            # print("Found ", target) # !! delete after testing !!
             agenda.append(target)
 
     # writer add document (create new file for exactly one crawled web page)

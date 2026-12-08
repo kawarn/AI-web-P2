@@ -6,7 +6,6 @@ from flask import Flask, request, render_template
 # ----- variables --------------------------------------------------
 
 search_words = []
-search_words_clean = []
 special_chars = '!"#$%&\'()*+,-./:;<=>?@[\\]^_`{|}~„“”‚‘’–—…«»'
 ix = index.open_dir("indexdir")
 
@@ -47,10 +46,12 @@ def r_search():
     # Input aufteilen
     search_words = query.split()
 
+    search_words_clean = []
+
     for word in search_words:
         zwischen = word.strip(special_chars)
         if zwischen != "":
-            search_words_clean.append(zwischen)
+            search_words_clean.append(zwischen.lower())
 
     # Suche ausführen
     matches = search(search_words_clean)
