@@ -36,7 +36,9 @@ start_url = "http://info.cern.ch/hypertext/WWW/TheProject.html"
 # what to crawl next:
 agenda = [start_url]
 
-while agenda:
+max_pages = 200
+
+while agenda and len(visited) < max_pages:
     url = agenda.pop()
     if url in visited:
         continue
@@ -47,7 +49,7 @@ while agenda:
         r = requests.get(
         url,
         headers={"User-Agent": "AIWebPageCheck/1.0"},
-        timeout=15,
+        timeout=5,
     )
     except requests.RequestException as e:
         print("Could not access:", url)
@@ -75,8 +77,10 @@ while agenda:
     # writer add document (create new file for exactly one crawled web page)
     # variable for writer 
     p_url = r.url
-    p_title = soup.title.string if (soup.title and soup.title.string) else ""
+    p_title = soup.title.get_text(strip=True) if soup.title else ""
     p_text = soup.get_text().lower()  # convert to lower case for better search results
+
+    print("GEFUNDENER TITEL:", repr(p_title)) #später löschen
 
     # add
     writer.add_document(url=p_url, title=p_title, content=p_text)

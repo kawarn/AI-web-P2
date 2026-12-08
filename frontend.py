@@ -1,7 +1,23 @@
 from whoosh import index
 from whoosh.qparser import QueryParser
+import subprocess
+import sys
+import os
 
 from flask import Flask, request, render_template
+
+# ----- Crawler einmal starten -------------------------------------
+if not os.path.exists("indexdir") or not os.listdir("indexdir"):
+    print("Starting crawler...")
+
+    try:
+        subprocess.run([sys.executable, "crawler.py"], check=True)
+        print("Crawler finished!")
+    except subprocess.CalledProcessError:
+        print("Crawler failed! Frontend will not start.")
+        exit()
+
+    print("Crawler finished!")
 
 # ----- variables --------------------------------------------------
 
@@ -25,8 +41,16 @@ def search (words):
         # find entries with the input words and save them into an array
         query = QueryParser("content", ix.schema).parse(search_string)
         results = searcher.search(query)
-        return[r["url"] for r in results]
 
+        matches = []
+        for r in results:
+            matches.append({
+                "url": r["url"],
+                "title": r["title"]
+            })
+
+        return matches
+   
 # ------ flask app -------------------------------------------------
 
 # create a Flask app
@@ -40,6 +64,7 @@ def index():
 # defines the route for the search page
 @app.route("/search")
 def r_search():
+    print("DIE SUCHROUTE WURDE AUFGERUFEN!")
 
     # Input aus HTML auslesen
     query = request.args.get("q", "")
@@ -57,31 +82,9 @@ def r_search():
     # Suche ausführen
     matches = search(search_words_clean)
 
-    return render_template("results.html", results=matches)
+    return render_template("results.html", results=matches, search_words_clean=search_words_clean)
 
 if __name__ == "__main__":
     app.run(debug=True)
-
-# # ------ searching  ------------------------------------------------
-
-# # word input & cleaning
-# in_word = request.args.get("q")
-# search_words = in_word.split()
-# for word in search_words:
-#     zwischen = word.strip(special_chars)
-#     if zwischen != "":
-#         search_words_clean.append(zwischen)
-
-
-# # processing & output
-# matches = search(search_words_clean)
-
-# if matches != []:
-#     print("Found", len(matches), "matches for:", search_words_clean)
-#     for m in matches:
-#         # print("Fertig gecrawlt. Besuchte Seiten:", len(visited), "| Treffer:", matches) # TEST !!
-#         print (m)
-# else:
-#     print("No matches found for:", search_words_clean)
-    
+   
 

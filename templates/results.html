@@ -1,17 +1,57 @@
+<!-- Erstelle html-Datei für die Suchergebnisse -->
 <!DOCTYPE html>
 <html>
+    <!-- Title of the page and style -->
     <head>
         <title>Search Results</title>
+        <!-- Design of the page -->
+        <style>
+            /* Style for the page */
+            body {
+                zoom: 1.5;
+                margin-top: 10px;
+            }
+            ul {
+                /* remove bullet points and add padding */
+                list-style-type: none;
+                padding-left: 5px;
+            }
+
+            li {
+                /* add spacing between results */
+                margin-bottom: 15px;
+            }
+
+            p {
+                /* also add padding */
+                padding-left: 5px;
+            }
+
+        </style>
+
     </head>
+    
     <body>
+        <!-- Heading of the page -->
         <h1>Search Results</h1>
 
         {% if results %}
-            <p>Found {{ results|length }} matches:</p>
+            <p>
+                Found {{ results|length }} matches for 
+                <a href="/?q={{ search_words_clean|join(' ') }}">
+                    <em><u>{{ search_words_clean|join(" ") }}</u></em> 
+                </a>:
+            </p>
+
             <ul>
                 {% for result in results %}
                     <li>
-                        <a href="{{ result }}" target="_blank">{{ result }}</a>
+                        <strong>{{ result.title }}</strong>
+                        <br>
+                        <a href="{{ result.url }}" target="_blank"> 
+                            {{ result.url }}
+                            <br>
+                        </a>
                     </li>
                 {% endfor %}
             </ul>
@@ -19,6 +59,10 @@
             <p>No matches found.</p>
         {% endif %}
 
-        <a href="/">Back to search</a>
+        <div style="text-align: right; margin-top: 20px">
+            <a href="/" style="color: black; font-style: italic; text-decoration: underline;">
+                Back to search
+            </a>
+        </div>
     </body>
 </html>
