@@ -30,19 +30,21 @@ writer = ix.writer()
 # ------ crawler skeleton ------------------------------------------
 
 # where to start crawling
-root = "http://info.cern.ch/hypertext/WWW"
-start_url = "http://info.cern.ch/hypertext/WWW/TheProject.html"
+root = "https://www.uni-osnabrueck.de/fb8/ikw"
+# start_url = "https://www.uni-osnabrueck.de/fb8/ikw"
 
 # what to crawl next:
-agenda = [start_url]
+agenda = [root]
 
-max_pages = 200
+pages_indexed = 0
+max_pages = 150
 
-while agenda and len(visited) < max_pages:
+while agenda and pages_indexed < max_pages:
     url = agenda.pop()
     if url in visited:
         continue
     visited.add(url)
+    print("Crawling page:", len(visited), url) # löschen
 
     # Get the page
     try:
@@ -71,7 +73,6 @@ while agenda and len(visited) < max_pages:
         # Get the absolute URL of the link, and remove any fragment
         target, _ = urldefrag(urljoin(r.url, link["href"]))
         if (target == root or target.startswith(root + "/")) and target not in visited:
-            # print("Found ", target) # !! delete after testing !!
             agenda.append(target)
 
     # writer add document (create new file for exactly one crawled web page)
@@ -80,10 +81,13 @@ while agenda and len(visited) < max_pages:
     p_title = soup.title.get_text(strip=True) if soup.title else ""
     p_text = soup.get_text().lower()  # convert to lower case for better search results
 
-    print("GEFUNDENER TITEL:", repr(p_title)) #später löschen
-
     # add
-    writer.add_document(url=p_url, title=p_title, content=p_text)
+    writer.add_document(
+        url=p_url, 
+        title=p_title, 
+        content=p_text
+        )
+    pages_indexed += 1
 
 # writer commit (add document to indexdir)
 writer.commit()
