@@ -1,3 +1,5 @@
+# ----- imports ---------------------------------------------------
+
 from whoosh import index
 from whoosh.qparser import QueryParser
 import subprocess
@@ -6,7 +8,8 @@ import os
 
 from flask import Flask, request, render_template
 
-# ----- Crawler einmal starten -------------------------------------
+# ----- start Crawler once ----------------------------------------
+
 if not os.path.exists("indexdir") or not os.listdir("indexdir"):
     print("Starting crawler...")
 
@@ -38,7 +41,7 @@ def search (words):
         print("Number of indexed pages:", searcher.doc_count())
     #  for clean in search_words_clean:
 
-        # find entries with the input words and save them into an array
+        # find entries with the input words and save them into an array - MAXIMUM 30 RESULTS 
         query = QueryParser("content", ix.schema).parse(search_string)
         results = searcher.search(query, limit = 30)
 
@@ -64,12 +67,12 @@ def index():
 # defines the route for the search page
 @app.route("/search")
 def r_search():
-    print("DIE SUCHROUTE WURDE AUFGERUFEN!")
+    print("THE SEARCH ROUTE WAS CALLED!")
 
-    # Input aus HTML auslesen
+    # read Input from the search field
     query = request.args.get("q", "")
 
-    # Input aufteilen
+    # split input into words and clean them from special chars 
     search_words = query.split()
 
     search_words_clean = []
@@ -79,11 +82,12 @@ def r_search():
         if zwischen != "":
             search_words_clean.append(zwischen.lower())
 
-    # Suche ausführen
+    # run search
     matches = search(search_words_clean)
 
     return render_template("results.html", results=matches, search_words_clean=search_words_clean)
 
+# run the app
 if __name__ == "__main__":
     app.run(debug=True)
    

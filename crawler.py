@@ -30,8 +30,7 @@ writer = ix.writer()
 # ------ crawler skeleton ------------------------------------------
 
 # where to start crawling
-root = "https://www.uni-osnabrueck.de/fb8/ikw"
-# start_url = "https://www.uni-osnabrueck.de/fb8/ikw"
+root = "https://www.uni-osnabrueck.de/fb8/en/ikw"
 
 # what to crawl next:
 agenda = [root]
@@ -39,12 +38,12 @@ agenda = [root]
 pages_indexed = 0
 max_pages = 150
 
+# main loop: while there are still pages to crawl
 while agenda and pages_indexed < max_pages:
     url = agenda.pop()
     if url in visited:
         continue
     visited.add(url)
-    print("Crawling page:", len(visited), url) # löschen
 
     # Get the page
     try:
@@ -59,7 +58,6 @@ while agenda and pages_indexed < max_pages:
         continue
 
     # Check the status code and skip if not 200 OK
-    # print("Get", r.status_code, r.url)
     if r.status_code != 200:
         continue
 

@@ -1,11 +1,14 @@
-<!-- Erstelle html-Datei für die Suchergebnisse -->
+<!-- search results -->
 <!DOCTYPE html>
 <html>
+
     <!-- Title of the page and style -->
     <head>
         <title>Search Results</title>
+
         <!-- Design of the page -->
         <style>
+
             /* Style for the page */
             body {
                 zoom: 1;
@@ -35,6 +38,7 @@
         <!-- Heading of the page -->
         <h1>Search Results</h1>
 
+        <!-- Display the search results -->
         {% if results %}
             <p>
                 Found {{ results|length }} matches for 
@@ -43,8 +47,10 @@
                 </a>:
             </p>
 
+            <!-- List of search results -->
             <ul>
                 {% for result in results %}
+                    <!-- Display each result with title and URL -->
                     <li>
                         <strong>{{ result.title }}</strong>
                         <br>
@@ -55,14 +61,18 @@
                     </li>
                 {% endfor %}
             </ul>
+        <!-- If no results found -->
         {% else %}
             <p>No matches found.</p>
         {% endif %}
 
+        <!-- Link to go back to the search page -->
         <div style="text-align: right; margin-top: 20px">
             <a href="/" style="color: black; font-style: italic; text-decoration: underline;">
                 Back to search
             </a>
         </div>
+
     </body>
+    
 </html>

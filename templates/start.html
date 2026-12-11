@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
     <head>
+
         <title>Search engine</title>
         <style>
             /*Style of the page */
@@ -12,13 +13,17 @@
 
         </style>
     </head>
-    <body>
-        <h1>Search the web</h1>
 
-        <form action="{{ url_for('r_search') }}" method="GET">
+    <body>
+
+        <h1>Search the IKW</h1>
+
+        <!-- Search input -->
+        <form action="{{ url_for('r_search') }}" method="GET"> 
             <input type="text" name="q" value="{{ request.args.get('q', '') }}">
             <button type="submit">Search</button>
         </form>
 
     </body>
+
 </html>
