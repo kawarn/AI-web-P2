@@ -20,7 +20,7 @@ From the links found we extract the url, title and content, to single them out a
 ## Main Programm
 
 With our crawler working, we startet developing the controlling part - the main.py. There we initially worked with a fixed input which we later exchanged with an user input through the html frontend. There the search words get seperated, and stripped of any extra characters or spaces, so that we can search for every word individually in the sites provided by the crawler. 
-To perform the searches, we use the Whoosh library (https://whoosh.readthedocs.io/en/latest/searching.html). The crawler stores the URLs, titles and content of the collected websites in an index called indexdir. The main program then opens the index and uses a search function to search for the entered words. Whoosh finds matching websites, and we collect their URLs and titles in a list to display them later in the html results page.
+To perform the searches, we used the Whoosh library (https://whoosh.readthedocs.io/en/latest/searching.html). The crawler stores the URLs, titles and content of the collected websites in an index called indexdir. The main program then opens the index and uses a search function to search for the entered words. Whoosh finds matching websites, and we collect their URLs and titles in a list to display them later in the html results page.
 
 ## HTML frontend
 
