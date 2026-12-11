@@ -25,7 +25,7 @@ To perform the searches, we use the Whoosh library (https://whoosh.readthedocs.i
 ## HTML frontend
 
 After the crawler is run, we get a Link to the html start page, which just receives the user input in a more userfriendly way.
-For the HTML pages we mainly orientated us from the examples given and worked from there. To connect the search function with the user frontend, we used Flask (https://flask.palletsprojects.com/en/stable/tutorial/templates/). 
+For the HTML pages we mainly orientated us from the examples given and worked from there. To connect the search function with the user frontend, we used Flask (https://flask.palletsprojects.com/en/stable/tutorial/). 
 In the start page, we added a button to start the search, centered and zoomed in on the page and at last inserted the returned word (which we get back from the result page) into the search bar.
 After the search words are given, the main programm processes the words and than opens the result page. There the result links are represented, with the website-title as a header and the belonging link below. 
 
